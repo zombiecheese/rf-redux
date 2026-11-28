@@ -12,7 +12,7 @@
     "@rfw/sim": "0.10.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "vitest": "^5.1.0"
+    "@types/node": "^26.6.7",
+    "vitest": "^5.1.1"
   }
 }
