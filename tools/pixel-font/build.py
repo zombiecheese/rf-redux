@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'packages/client/src/font.ts'
 OUT = ROOT / 'packages/client/src/fonts/rf-pixel.woff'
 
+# One glyph per line of font.ts. Flat on purpose: the previous form nested a quantifier inside the quoted-key
+# branch (`(?:\\\\.|[^'])*`), which backtracks polynomially. Keys are single characters and font.ts has no escaped
+# quotes, so `[^']*` matches them exactly.
+GLYPH_LINE = re.compile(r"\s*(?:'([^']*)'|\"([^\"]*)\"|([A-Z0-9]))\s*:\s*\[([^\]]*)\]")
+
 PX = 100          # font units a pixel
 ROWS_UP = 7       # cap height in pixels
 ROWS_DOWN = 2     # descender rows
@@ -87,7 +92,13 @@ def caps() -> dict[str, list[str]]:
     text = SRC.read_text()
     body = text[text.index('const GLYPHS'):text.index('};', text.index('const GLYPHS'))]
     out = {}
-    for m in re.finditer(r"^\s*(?:'((?:\\.|[^'])*)'|\"([^\"]*)\"|([A-Z0-9]))\s*:\s*\[([^\]]*)\]", body, re.M):
+    # One glyph per line, matched with a flat pattern: the old form nested a quantifier inside the quoted-key
+    # alternation (`(?:\\\\.|[^'])*`), which is polynomial on adversarial input. Keys here are single characters and
+    # font.ts contains no escaped quotes, so `[^']*` covers them exactly.
+    for line in body.splitlines():
+        m = GLYPH_LINE.match(line)
+        if not m:
+            continue
         ch = m.group(1) if m.group(1) is not None else m.group(2) if m.group(2) is not None else m.group(3)
         ch = ch.replace("\\'", "'").replace('\\\\', '\\')
         rows = [int(v.strip(), 0) for v in m.group(4).split(',') if v.strip()]
