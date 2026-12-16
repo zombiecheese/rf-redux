@@ -37,6 +37,23 @@ const TYPED: Record<string, new (n: number) => TypedArray> = {
   Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float64Array,
 };
 
+/**
+ * Rebuild a typed array from a snapshot's bytes. A switch keeps the choice of constructor closed: the tag comes from
+ * snapshot data, and the old form (`new C(0).constructor`) resolved a class from a record keyed by that tag.
+ */
+function typedArrayFrom(tag: string, buffer: ArrayBuffer): TypedArray {
+  switch (tag) {
+    case 'Uint8Array': return new Uint8Array(buffer);
+    case 'Int8Array': return new Int8Array(buffer);
+    case 'Uint16Array': return new Uint16Array(buffer);
+    case 'Int16Array': return new Int16Array(buffer);
+    case 'Uint32Array': return new Uint32Array(buffer);
+    case 'Int32Array': return new Int32Array(buffer);
+    case 'Float64Array': return new Float64Array(buffer);
+  }
+  throw new Error(`Unknown typed array ${tag}`);
+}
+
 function className(o: object): string | null {
   const proto = Object.getPrototypeOf(o) as object | null;
   if (proto === Object.prototype || proto === null || Array.isArray(o)) return null;
@@ -185,10 +202,8 @@ export function decode(data: unknown, statics: Statics): unknown {
     };
     if ('$t' in t) {
       const bytes = base64ToBytes(t.d as string);
-      const C = Object.prototype.hasOwnProperty.call(TYPED, t.$t as string) ? TYPED[t.$t as string] : undefined;
-      if (!C) throw new Error(`Unknown typed array ${String(t.$t)}`);
-      const arr = new C(0).constructor as unknown as { new (b: ArrayBuffer): TypedArray };
-      return keep(new arr(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer));
+      const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      return keep(typedArrayFrom(t.$t as string, buffer));
     }
     if ('$a' in t) {
       const arr = keep([] as unknown[]);
