@@ -4,6 +4,17 @@ Each release's section below becomes its GitHub release notes (`.github/workflow
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-16
+
+No gameplay change. This is the first pass of fixes from the repo's own code scanning, which now runs on every push and pull request alongside CI.
+
+### Changed
+
+- A soldier's think step and a snapshot's typed array are both chosen with a switch instead of through a record keyed by data read back from a save or a snapshot, so a crafted file cannot pick what runs (or construct).
+- Terrain decoding strips its base64 padding with a scan from the end rather than `/=+$/`, which backtracked polynomially on a long run of `=`.
+- Modern pieces strip every apostrophe from palm-mute marks instead of only the first.
+- CI declares `permissions: contents: read`, and the pixel-font tool parses `font.ts` line by line instead of with a nested-quantifier regex.
+
 ## [0.10.0] - 2026-11-18
 
 Fifty achievements to earn, kept in the browser or on your account, with their own icons and pop-ups in both views.
@@ -284,7 +295,8 @@ The first release: a browser remake of Return Fire (1995) that plays like the or
 
 - A Docker Compose stack with one image, `ghcr.io/zombiecheese/rf-redux`, published for every version tag together with a compose file, an `.env` template and a Caddyfile for HTTPS ([docs/deploy.md](docs/deploy.md)).
 
-[Unreleased]: https://github.com/zombiecheese/rf-redux/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/zombiecheese/rf-redux/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/zombiecheese/rf-redux/releases/tag/v0.10.1
 [0.10.0]: https://github.com/zombiecheese/rf-redux/releases/tag/v0.10.0
 [0.9.0]: https://github.com/zombiecheese/rf-redux/releases/tag/v0.9.0
 [0.8.1]: https://github.com/zombiecheese/rf-redux/releases/tag/v0.8.1
