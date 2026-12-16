@@ -412,7 +412,20 @@ const wait: Think = (sw, s) => {
   return true;
 };
 
-const THINK: Record<SoldierState, Think> = { place, choose, idle, run, throw: throwing, wait };
+/**
+ * The think step for a state. A switch, not a keyed lookup: the state is read back out of save and snapshot data,
+ * so indexing a record with it is a dynamic call on a value the client does not control.
+ */
+function think(state: SoldierState): Think {
+  switch (state) {
+    case 'place': return place;
+    case 'choose': return choose;
+    case 'idle': return idle;
+    case 'run': return run;
+    case 'throw': return throwing;
+    case 'wait': return wait;
+  }
+}
 
 /**
  * One tick of a man (sub_433ab0): think until a state is done for the tick, then animate. Men nobody has seen
@@ -422,11 +435,9 @@ export function stepSoldier(sw: SoldierWorld, s: Soldier): SoldierAction {
   const act: SoldierAction = { throwAt: null };
   if (s.target && !inPlay(sw, s.target)) s.target = null;
   // States hand over to each other within a tick; a few rounds is always enough.
-  // Look the function up behind an own-property guard: the state comes from save/snapshot data, so a crafted
-  // value must not reach a prototype member (`constructor` etc.) as a call.
   for (let k = 0; k < 8; k++) {
-    const think: Think | undefined = Object.prototype.hasOwnProperty.call(THINK, s.state) ? THINK[s.state] : undefined;
-    if (!think || !think(sw, s, act)) break;
+    const step = think(s.state);
+    if (!step(sw, s, act)) break;
     if (s.dead) return act;
   }
   if (s.dead) return act;
