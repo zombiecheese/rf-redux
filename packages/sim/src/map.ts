@@ -156,7 +156,11 @@ export function encodeTerrain(bytes: Uint8Array): string {
 }
 
 export function decodeTerrain(text: string): Uint8Array {
-  const clean = text.replace(/=+$/, '');
+  // Strip trailing padding by scanning from the end: /(=+)$/ backtracks on a long run of '=' and this input is
+  // attacker-adjacent (imported save data), so keep it linear.
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 61) end--;
+  const clean = text.slice(0, end);
   const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
   let o = 0;
   for (let i = 0; i < clean.length; i += 4) {

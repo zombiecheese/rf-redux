@@ -422,7 +422,11 @@ export function stepSoldier(sw: SoldierWorld, s: Soldier): SoldierAction {
   const act: SoldierAction = { throwAt: null };
   if (s.target && !inPlay(sw, s.target)) s.target = null;
   // States hand over to each other within a tick; a few rounds is always enough.
-  for (let k = 0; k < 8 && THINK[s.state](sw, s, act); k++) {
+  // Look the function up behind an own-property guard: the state comes from save/snapshot data, so a crafted
+  // value must not reach a prototype member (`constructor` etc.) as a call.
+  for (let k = 0; k < 8; k++) {
+    const think: Think | undefined = Object.prototype.hasOwnProperty.call(THINK, s.state) ? THINK[s.state] : undefined;
+    if (!think || !think(sw, s, act)) break;
     if (s.dead) return act;
   }
   if (s.dead) return act;
