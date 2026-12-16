@@ -81,7 +81,7 @@ function riff(line: string): Record<string, string> {
   const map = (f: (h: Hit) => string) => items.map((i) => (typeof i === 'string' ? i : f(i))).join(' ');
   const gtr = map((h) => (h.kind === 'open' ? chord(h.keys, h) : rest(h)));
   const mute = map((h) => (h.kind === 'mute' ? chord(h.keys, h) : rest(h)));
-  const bass = map((h) => (h.kind === 'rest' ? rest(h) : chord([h.keys[0]! - 12], h, h.kind === 'mute' ? `${h.marks.replace("'", '')}'` : h.marks)));
+  const bass = map((h) => (h.kind === 'rest' ? rest(h) : chord([h.keys[0]! - 12], h, h.kind === 'mute' ? `${h.marks.replaceAll("'", '')}'` : h.marks)));
   return { gtrL: gtr, gtrR: gtr, muteL: mute, muteR: mute, bass };
 }
 

@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Least privilege: both jobs only read the checkout, so nothing else is granted (CodeQL must-fix).
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

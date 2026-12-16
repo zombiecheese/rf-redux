@@ -185,7 +185,7 @@ export function decode(data: unknown, statics: Statics): unknown {
     };
     if ('$t' in t) {
       const bytes = base64ToBytes(t.d as string);
-      const C = TYPED[t.$t as string];
+      const C = Object.prototype.hasOwnProperty.call(TYPED, t.$t as string) ? TYPED[t.$t as string] : undefined;
       if (!C) throw new Error(`Unknown typed array ${String(t.$t)}`);
       const arr = new C(0).constructor as unknown as { new (b: ArrayBuffer): TypedArray };
       return keep(new arr(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer));
